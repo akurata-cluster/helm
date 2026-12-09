@@ -55,11 +55,7 @@ spec:
       {{- end }}
       {{- with $deploy.initContainers }}
       initContainers:
-        {{- if $.Values.restricted }}
-        {{- include "app.secureContainers" . | nindent 8 }}
-        {{- else }}
-        {{- toYaml . | nindent 8 }}
-        {{- end }}
+        {{- include "app.renderContainers" (dict "containers" . "restricted" $.Values.restricted) | nindent 8 }}
       {{- end }}
       containers:
         - name: {{ $name }}
@@ -127,11 +123,7 @@ spec:
             {{- toYaml . | nindent 12 }}
           {{- end }}
       {{- with $deploy.sidecar }}
-      {{- if $.Values.restricted }}
-      {{- include "app.secureContainers" . | nindent 8 }}
-      {{- else }}
-      {{- toYaml . | nindent 8 }}
-      {{- end }}
+      {{- include "app.renderContainers" (dict "containers" . "restricted" $.Values.restricted) | nindent 8 }}
       {{- end }}
       {{- with $deploy.volumes }}
       volumes:

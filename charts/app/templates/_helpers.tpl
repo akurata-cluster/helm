@@ -61,30 +61,52 @@ Create the name of the service account to use
 {{- end }}
 
 {{/*
-Injects a default securityContext into a list of containers.
+Renders a list of containers, expanding any envVars map into standard Kubernetes
+env entries (matching the main container schema) and optionally injecting a default
+restricted securityContext.
 */}}
-{{- define "app.secureContainers" -}}
+{{- define "app.renderContainers" -}}
 {{- $modifiedContainers := list -}}
 
-{{- range $origContainer := . -}}
+{{- range $origContainer := .containers -}}
   {{- /* Deep copy to prevent mutating global scope */ -}}
   {{- $container := deepCopy $origContainer -}}
-  
-  {{- /* Define defaults */ -}}
-  {{- $reqSecContext := dict 
-        "allowPrivilegeEscalation" false 
-        "runAsNonRoot" true 
-        "capabilities" (dict 
-            "drop" (list "ALL")
-        ) 
-  -}}
-  
-  {{- /* Extract user context and merge */ -}}
-  {{- $userSecContext := deepCopy (default dict $container.securityContext) -}}
-  {{- $mergedSecContext := mergeOverwrite $userSecContext $reqSecContext -}}
-  
-  {{- /* Apply merged context and append to our new list */ -}}
-  {{- $_ := set $container "securityContext" $mergedSecContext -}}
+
+  {{- /* Expand envVars map into env list entries */ -}}
+  {{- if hasKey $container "envVars" -}}
+    {{- $envList := list -}}
+    {{- with $container.env -}}
+      {{- $envList = . -}}
+    {{- end -}}
+    {{- with $container.envVars -}}
+      {{- range $varName, $varVal := . -}}
+        {{- $val := "" -}}
+        {{- if not (kindIs "invalid" $varVal) -}}
+          {{- $val = toString $varVal -}}
+        {{- end -}}
+        {{- $envList = append $envList (dict "name" $varName "value" $val) -}}
+      {{- end -}}
+    {{- end -}}
+    {{- if $envList -}}
+      {{- $_ := set $container "env" $envList -}}
+    {{- end -}}
+    {{- $_ := unset $container "envVars" -}}
+  {{- end -}}
+
+  {{- /* Inject default restricted securityContext when enabled */ -}}
+  {{- if $.restricted -}}
+    {{- $reqSecContext := dict
+          "allowPrivilegeEscalation" false
+          "runAsNonRoot" true
+          "capabilities" (dict
+              "drop" (list "ALL")
+          )
+    -}}
+    {{- $userSecContext := deepCopy (default dict $container.securityContext) -}}
+    {{- $mergedSecContext := mergeOverwrite $userSecContext $reqSecContext -}}
+    {{- $_ := set $container "securityContext" $mergedSecContext -}}
+  {{- end -}}
+
   {{- $modifiedContainers = append $modifiedContainers $container -}}
 {{- end -}}
 
