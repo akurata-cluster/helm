@@ -3,6 +3,16 @@ entries:
   app:
   - apiVersion: v2
     appVersion: 1.16.0
+    created: "2026-12-09T18:23:00.483036304Z"
+    description: Deploy applications to the home cluster
+    digest: 318d97bd84a4bd5c6050a70b574b917ac8044f89468a7f2396ec40cfcdb611f7
+    name: app
+    type: application
+    urls:
+    - https://github.com/akurata-cluster/helm/releases/download/app-0.2.16/app-0.2.16.tgz
+    version: 0.2.16
+  - apiVersion: v2
+    appVersion: 1.16.0
     created: "2026-11-18T16:03:19.298682316Z"
     description: Deploy applications to the home cluster
     digest: ffff74cabf9b8e83d7923c755ac809e5cc2e6a6386ceed5914017ca9e7f08a06
@@ -532,4 +542,4 @@ entries:
     urls:
     - https://github.com/akurata-cluster/helm/releases/download/inference-0.1.0/inference-0.1.0.tgz
     version: 0.1.0
-generated: "2026-11-18T16:03:19.298802826Z"
+generated: "2026-12-09T18:23:00.483539492Z"
